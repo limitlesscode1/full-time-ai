@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: full-time-ai-research-worker
+    runtime: node
+    rootDir: workers
+    buildCommand: npm install
+    startCommand: npm start
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: RESEARCH_WORKER_URL
+        sync: false
+      - key: RESEARCH_WORKER_SECRET
+        sync: false
+      - key: RESEARCH_POLL_INTERVAL_MS
+        value: "10000"
+      - key: RESEARCH_BATCH_SIZE
+        value: "3"
