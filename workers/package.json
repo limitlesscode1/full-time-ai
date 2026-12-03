@@ -1,0 +1,11 @@
+{
+  "name": "full-time-ai-research-runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node research-runner.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
