@@ -798,6 +798,10 @@ img,video,canvas{max-width:100%}
 }
 @media (max-width:360px){#tabbar button{font-size:10px}#tabbar button svg{width:20px;height:20px}}
 </style>
+
+<style>
+.ft-live-card{min-width:0}.ft-live-card .sm{color:var(--muted,#8a95a8)}
+</style>
 </head>
 <body>
 <header><div class="wrap kp-hd"><h1 class="kp-brand"><img class="lg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM0I5QkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEIyQTVDIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjZykiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMzIgMjBsOCA2LTMgMTBoLTEwbC0zLTEweiIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==" alt="" width="28" height="28">Full <i>Time</i></h1><nav role="tablist" id="nav"></nav><div class="kp-hr"><button type="button" class="lp-b lp-ic" id="mbtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="hmenu">☰</button><button type="button" class="lp-b" id="installApp" hidden>Install app</button><button type="button" class="lp-b lp-ic" id="thm" aria-label="Switch theme"><svg class='i' viewBox='0 0 24 24' width='22' height='22'><circle cx='12' cy='12' r='9'/><path d='M12 3a9 9 0 010 18z' fill='currentColor'/></svg></button></div></div></header><div class="nd-menu kp-menu" id="hmenu" hidden></div>
@@ -1126,6 +1130,30 @@ function home(){
  <div class="grid">${list.slice(0,lim).map(x=>cardHtml(x.f)).join('')}</div>${list.length>lim?`<div style='text-align:center;margin:14px 0'><button type='button' class='chip' id='hmore'>Show more matches (${list.length-lim} left)</button></div>`:''}`;
  const hm=$('#hmore');if(hm)hm.onclick=()=>{S.hl=lim+24;home()};
  DDH.hc=v=>{S.hc=v;S.hl=0;home()};countUp(app)}
+
+/* ---------- Full Time AI Intelligence: user Live section ---------- */
+function live(){
+ const enabled=lvEnabled(), rows=[];
+ enabled.forEach(name=>{
+  const L=LV.lg[name]; if(!L||!Array.isArray(L.fx))return;
+  L.fx.filter(f=>f.state==='LIVE').forEach(f=>rows.push({f,league:name}));
+ });
+ rows.sort((a,b)=>String(a.f.comp||a.league).localeCompare(String(b.f.comp||b.league)));
+ const allLiveCount=rows.length, filter=S.liveComp||'All', query=String(S.liveQ||'').trim().toLowerCase();
+ const visible=rows.filter(({f,league})=>(filter==='All'||league===filter)&&(!query||[f.home,f.away,league].some(x=>String(x||'').toLowerCase().includes(query))));
+ const liveCount=visible.length, asOf=LV.liveAsOf?new Date(LV.liveAsOf).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):'Waiting for update';
+ app.innerHTML=`${annHtml()}<div class="bar"><div><h2 style="font-size:26px;margin:0">Live matches</h2><p class="sm" style="margin:4px 0 0">Currently playing across your enabled competitions</p></div><span class="chip">${allLiveCount} live</span></div>
+ <div class="fgrid" style="margin:12px 0"><div class="fcol"><label class="sm" for="ftLiveLeague">Competition</label><select id="ftLiveLeague"><option>All</option>${enabled.map(n=>`<option ${n===filter?'selected':''}>${adH(n)}</option>`).join('')}</select></div><div class="fcol"><label class="sm" for="ftLiveSearch">Find a team</label><input id="ftLiveSearch" placeholder="Search teams…" value="${adH(S.liveQ||'')}"></div></div>
+ <div class="note">${SB()?'Live feed · Last update '+adH(asOf):'Connect the football data service to see live matches.'}</div>
+ ${liveCount?`<div class="grid">${visible.map(({f,league})=>`<article class="card ft-live-card"><div class="sm" style="display:flex;justify-content:space-between;gap:8px"><span>${adH(league)}</span><b style="color:var(--accent,#3b9bff)">● LIVE ${adH(lvMatchClock(f)||f.status||'')}</b></div><div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:18px 0"><b style="text-align:right">${adH(f.home)}</b><strong style="font-size:26px;font-variant-numeric:tabular-nums">${f.hs??'–'} : ${f.as??'–'}</strong><b>${adH(f.away)}</b></div><div class="sm">${adH(f.status||'In progress')}${f.r?' · '+adH(f.r):''}</div></article>`).join('')}</div>`:`<div class="card" style="text-align:center;padding:32px"><h3>No matches currently live</h3><p class="sm">Live matches will appear here automatically when they begin. This section uses real fixtures from your existing football data service.</p></div>`}
+ ${allLiveCount&&!liveCount?`<div class="card"><p class="sm">No live matches match these filters.</p></div>`:''}
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="chip" id="ftLiveRefresh" type="button">Refresh live matches</button></div>`;
+ const leagueSelect=$('#ftLiveLeague'),searchInput=$('#ftLiveSearch');
+ if(leagueSelect)leagueSelect.onchange=()=>{S.liveComp=leagueSelect.value;live()};
+ if(searchInput)searchInput.oninput=()=>{S.liveQ=searchInput.value;const pos=searchInput.selectionStart;live();const next=$('#ftLiveSearch');if(next){next.focus();next.setSelectionRange(pos,pos)}};
+ const rb=$('#ftLiveRefresh');if(rb)rb.onclick=async()=>{rb.disabled=true;rb.textContent='Refreshing…';await lvLiveTick(false).catch(()=>{});await lvAll(true).catch(()=>{});live()};
+}
+
 function players(){
  const c=S.pcountry,L=LV.lg[c];S.pm=S.pm||'s';
  if(L&&L.id&&L.sc===null&&!L.scBusy){L.scBusy=1;lvScorers(c).finally(()=>{L.scBusy=0;if(S.tab==='players'&&S.pcountry===c&&!lvBusy())players()})}
@@ -1250,7 +1278,7 @@ function build(H0,A0){
  const po=(k,l)=>{let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p},G=ftGrid(lh,la,8),M=G.M,o={ph:G.ph,pd:G.pd,pa:G.pa,bt:G.bt,csH:0,csA:0,o05:0,o15:0,o25:G.o25,o35:0};
  for(const [i,j,p] of M){if(!j)o.csH+=p;if(!i)o.csA+=p;if(i+j>.5)o.o05+=p;if(i+j>1.5)o.o15+=p;if(i+j>3.5)o.o35+=p}
  const z=o.ph+o.pd+o.pa;
- const R={H0,A0,H,A,lh,la,M,o,z,mh:[],ma:[],cH:0,cA:0,yH:0,yA:0,po,pl:[],live:1,noMk:['co','cd']};lvFillPl(R);return R}
+ const capturedAt=new Date().toISOString(),snapshot={capturedAt,competition:S.lgx,home:{name:H0,played:H.P,form:H.form,goalsFor:H.gf,goalsAgainst:H.ga,points:H.pts,source:H.none?'model-estimated':'loaded-football-data'},away:{name:A0,played:A.P,form:A.form,goalsFor:A.gf,goalsAgainst:A.ga,points:A.pts,source:A.none?'model-estimated':'loaded-football-data'},basis:S.bz||'domestic'};const R={H0,A0,H,A,lh,la,M,o,z,mh:[],ma:[],cH:0,cA:0,yH:0,yA:0,po,pl:[],live:1,noMk:['co','cd'],snapshot:Object.freeze(snapshot)};lvFillPl(R);return R}
 /* ---------- admin: Football data ---------- */
 function lvLine(m){const L=LV.lg[m[0]];if(!L)return'Not loaded yet.';if(L.p)return'Loading…';if(L.err)return'Problem: '+L.err;return`OK · ${L.fx.length} fixtures · ${L.table.length} teams in the table${L.meta?' · Source: '+L.meta.name+' ('+L.meta.country+') '+L.meta.season:''}`}
 function lvStatusHtml(){const n=lvEnabled().length,d=LV.fd;
@@ -1339,7 +1367,7 @@ function draw(X){
  else if(mk==='co')body=R.cornersKnown===false?card('Corners','<p class="sm">Corner statistics were not included in the pasted reply. Paste each team’s average corners per match to generate a data-based estimate.</p>'):card('Corners',`<p class='sm'>Expected corners: ${H} ${R.cH.toFixed(1)}, ${A} ${R.cA.toFixed(1)}, total ${(R.cH+R.cA).toFixed(1)}. More corners likely for ${R.cH>=R.cA?H:A}.</p>`+bars([8.5,9.5,10.5,11.5].map(l=>['Over '+l+' corners',ov(l,R.cH+R.cA)])));
  else if(mk==='cd'){const y=R.yH+R.yA,rH=R.rH??0,rA=R.rA??0;body=R.cardsKnown===false?card('Cards','<p class="sm">Card statistics were not included in the pasted reply. Paste average yellow cards per match for both teams; red-card estimates will only appear when red-card rates are supplied.</p>'):card('Yellow cards',`<p class='sm'>Expected yellow cards: ${H} ${R.yH.toFixed(1)}, ${A} ${R.yA.toFixed(1)}, total ${y.toFixed(1)}</p>`+bars([2.5,3.5,4.5,5.5].map(l=>['Over '+l+' yellows',ov(l,y)])))+(R.rH!=null&&R.rA!=null?card('Red cards',bars([['Any red card',1-(1-rH)*(1-rA)],[H+' red card',rH],[A+' red card',rA]])):'')}
  else if(R.live)body=lvPlCard(R,card,pc);else body=card('Players to watch',`<p class='sm'>Chance to score and assist, using each player’s expected goals (xG) and expected assists (xA) per 90 minutes. Players ruled out are left out. </p><div class='tw'><table><thead><tr><th>#</th><th>Player</th><th>Anytime scorer</th><th>Assist</th><th>xG/90</th><th>xA/90</th><th>Goals</th><th>Rating</th><th>Status</th></tr></thead><tbody>${R.pl.map((p,i)=>`<tr><td>${i+1}</td><td><span class='tmx'>${crest(p.t,'s')}<span>${p.n} <span class='sm'>${p.t}</span></span></span></td><td><b>${pc(p.sc)}%</b></td><td>${pc(p.as)}%</td><td>${p.x90.toFixed(2)}</td><td>${p.a90.toFixed(2)}</td><td>${p.g}</td><td>${p.rating}</td><td>${p.st}</td></tr>`).join('')||'<tr><td colspan=9>Add key players in the match data to see this.</td></tr>'}</tbody></table></div>`);
- const teamNews=S.xTeamNews||(S.xInterclubData&&S.xInterclubData.news),newsText=v=>Array.isArray(v)?v.map(x=>x&&typeof x==='object'?[x.date,x.home,x.score,x.away,x.name,x.status,x.competition?'('+x.competition+')':''].filter(Boolean).join(' '):x).join(', '):(v==null||v===''?'unknown':String(v));const teamNewsHtml=S.tab==='analysis'&&S.am==='ext'&&!S.xInterclubData&&teamNews?`<details class='card' style='margin-top:12px'><summary style='cursor:pointer;font-weight:600'>Team news</summary><div class='sm' style='margin-top:10px'><b>Lineups:</b> Home: ${adH(newsText(teamNews.home_lineup))}; away: ${adH(newsText(teamNews.away_lineup))}.<br><b>Injuries:</b> Home: ${adH(newsText(teamNews.home_injuries))}; away: ${adH(newsText(teamNews.away_injuries))}.<br><b>Suspensions:</b> Home: ${adH(newsText(teamNews.home_suspensions))}; away: ${adH(newsText(teamNews.away_suspensions))}.<br><b>Fitness:</b> ${adH(newsText(teamNews.home_fitness))} / ${adH(newsText(teamNews.away_fitness))}.<br><b>Tactical matchup:</b> ${adH(newsText(teamNews.tactical_matchup))}.<br><b>Head-to-head:</b> ${adH(newsText(teamNews.head_to_head))}</div></details>`:'';$('#out').innerHTML=(S.tab==='analysis'&&S.lgx?analysisEvidenceHtml(S.lgx,H,A):'')+`<div class='chips' id='mk' style='margin-top:14px'>${MK.filter(([k])=>!(R.noMk&&R.noMk.includes(k))).map(([k,l])=>`<button class='chip' aria-pressed='${k===mk}' data-k='${k}'>${l}</button>`).join('')}</div>`+body+teamNewsHtml+`<p class='sm' style='margin-top:10px'>Estimates based on real season results and the data entered. Use them for analysis, not as a guarantee.</p>`;
+ const teamNews=S.xTeamNews||(S.xInterclubData&&S.xInterclubData.news),newsText=v=>Array.isArray(v)?v.map(x=>x&&typeof x==='object'?[x.date,x.home,x.score,x.away,x.name,x.status,x.competition?'('+x.competition+')':''].filter(Boolean).join(' '):x).join(', '):(v==null||v===''?'unknown':String(v));const teamNewsHtml=S.tab==='analysis'&&S.am==='ext'&&!S.xInterclubData&&teamNews?`<details class='card' style='margin-top:12px'><summary style='cursor:pointer;font-weight:600'>Team news</summary><div class='sm' style='margin-top:10px'><b>Lineups:</b> Home: ${adH(newsText(teamNews.home_lineup))}; away: ${adH(newsText(teamNews.away_lineup))}.<br><b>Injuries:</b> Home: ${adH(newsText(teamNews.home_injuries))}; away: ${adH(newsText(teamNews.away_injuries))}.<br><b>Suspensions:</b> Home: ${adH(newsText(teamNews.home_suspensions))}; away: ${adH(newsText(teamNews.away_suspensions))}.<br><b>Fitness:</b> ${adH(newsText(teamNews.home_fitness))} / ${adH(newsText(teamNews.away_fitness))}.<br><b>Tactical matchup:</b> ${adH(newsText(teamNews.tactical_matchup))}.<br><b>Head-to-head:</b> ${adH(newsText(teamNews.head_to_head))}</div></details>`:'';$('#out').innerHTML=(S.tab==='analysis'&&S.lgx?analysisEvidenceHtml(S.lgx,H,A):'')+`<div class='chips' id='mk' style='margin-top:14px'>${MK.filter(([k])=>!(R.noMk&&R.noMk.includes(k))).map(([k,l])=>`<button class='chip' aria-pressed='${k===mk}' data-k='${k}'>${l}</button>`).join('')}</div>`+body+teamNewsHtml+`<div class='note' style='margin-top:10px'><b>Analysis data snapshot</b><div class='sm'>Captured ${adH(R.snapshot?.capturedAt||'not available')} · ${adH(R.snapshot?.competition||S.lgx)} · Shared input snapshot for the built-in analysis calculations. Research verification is not yet available until the research migration, worker and permitted sources are configured.</div></div><p class='sm' style='margin-top:10px'>Estimates based on real season results and the data entered. Use them for analysis, not as a guarantee.</p>`;
  document.querySelectorAll('#mk .chip').forEach(b=>b.onclick=()=>{S.mk=b.dataset.k;draw(R)});actBar(R)}
 /* ---------- competition checks ---------- */
 const isIntl=c=>CONT.includes(c)||!!(KNOWN[c]&&KNOWN[c].reg);
@@ -1465,7 +1493,7 @@ function adGate(){
 }
 
 /* ----- layout ----- */
-const ADNAV=[['dash','Dashboard','dash'],['us','Users','users'],['ms','Messages','msg'],['pl','Polls','poll'],['cp','Competitions','comps'],['an','Announcements','mega'],['lg','Activity log','log'],['ac','Admin controls','gear']];
+const ADNAV=[['dash','Dashboard','dash'],['intel','Intelligence Monitor','log'],['us','Users','users'],['ms','Messages','msg'],['pl','Polls','poll'],['cp','Competitions','comps'],['an','Announcements','mega'],['lg','Activity log','log'],['ac','Admin controls','gear']];
 function admin(){
  if(!CFG.admin||!S.adm)return adGate();
  if(CFG.admin.cloud&&CFG.lgMig!=='2'){lgFix();CFG.lgMig='2';saveCfg()}
@@ -1478,7 +1506,7 @@ function admin(){
  document.querySelectorAll('.ad-nav [data-s]').forEach(b=>b.onclick=()=>{S.as=b.dataset.s;if(S.as==='ac')S.cs=S.cs||'acct';admin();window.scrollTo(0,0)});
  $('#adth').onclick=toggleTheme;$('#adlo').onclick=()=>{if(FEAT().maint)return;if(CLOUD())cloudOut();try{localStorage.removeItem('ft_admin_sess')}catch(e){}S.adm=0;S.userMode=0;history.replaceState(null,'','#home');show()};
   $('#adUserMode').onclick=()=>{S.previewUser={username:'admin-preview',name:'Admin preview',type:'individual',created:Date.now(),fav:[],preds:[],logins:[],devs:[],set:{tf:'12'}};S.userMode=1;S.adm=0;S.tab='home';history.replaceState(null,'','#home');show()};
- ({dash:adDash,us:adUsers,ms:adMsgs,pl:adPolls,cp:adComps,an:adAnn,lg:adLog,ac:adCtl})[S.as]($('#adb'));ADL.fp='';setTimeout(()=>adTick(true),400)}
+ ({dash:adDash,intel:adIntelligence,us:adUsers,ms:adMsgs,pl:adPolls,cp:adComps,an:adAnn,lg:adLog,ac:adCtl})[S.as]($('#adb'));ADL.fp='';setTimeout(()=>adTick(true),400)}
 
 /* ----- dashboard ----- */
 function adDash(b){
@@ -2829,7 +2857,7 @@ function acct(){const u=me(),em=S.userMode?'admin-preview':sess();u.set=u.set||{
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const r=fx[+b.dataset.c];adIcs(r.f.home+' v '+r.f.away,r.f.ko)});
  acctSec();
  $('#da').onclick=()=>{if(confirm('Delete your account and all saved predictions?')){if(CLOUD()){cDelete();return}delete USERS[em];saveMe();signOut()}}}
-const TABS=[['home','Home'],['teams','Teams'],['players','Players'],['matchdays','Match days'],['analysis','Analysis Engine'],['polls','Polls'],['mine','My predictions'],['contact','Contact admin'],['acct','Settings']],V={home,teams,players,matchdays,analysis,admin,mine,acct,polls:pollsView,contact:contactView};
+const TABS=[['home','Home'],['live','Live'],['teams','Teams'],['players','Players'],['matchdays','Match days'],['analysis','Analysis Engine'],['polls','Polls'],['mine','My predictions'],['contact','Contact admin'],['acct','Settings']],V={home,live,teams,players,matchdays,analysis,admin,mine,acct,polls:pollsView,contact:contactView};
 Object.keys(V).forEach(k=>{const f=V[k];V[k]=function(){f.apply(this,arguments);const c=app.firstElementChild;if(k!=='admin'&&!(c&&c.tagName==='H2')){const t=(TABS.find(x=>x[0]===k)||[0,k==='admin'?'Admin':k])[1];app.insertAdjacentHTML('afterbegin',`<h2 class='pgt'>${TR(t)}</h2>`)}}});
 function show(){if(netHard()){document.body.classList.remove('adm-on','nd-on','mt-on');const n=$('#nav');if(n)n.innerHTML='';const h=$('#hmenu');if(h)h.hidden=true;app.innerHTML=offHtml();const b=$('#offRetry');if(b)b.onclick=()=>{if(netOff())show();else location.reload()};return}
  if(me()&&!location.hash)history.replaceState(null,'','#home');let t=location.hash.slice(1);if(t==='admin-setup'&&!CFG.admin&&!me()&&!CLOUD()){history.replaceState(null,'','#home');S.ag='setup';adGate();return}if(t==='admin'||t==='admin-setup'){history.replaceState(null,'','#home');t='home'}S.tab=V[t]?t:'home';document.body.classList.toggle('adm-on',S.tab==='admin');
@@ -3217,6 +3245,22 @@ function adPolls(b){
   await adFetchPolls();adPlDraw();ADL.fp=''};
  adPlDraw();adFetchPolls().then(adPlDraw)}
 
+
+/* ---------- Intelligence Monitor: admin-only operational view ---------- */
+async function adIntelligence(b){
+ b.innerHTML=`<div class="card"><h3>Intelligence Core</h3><p class="sm">Research pipeline status. Research records are isolated from the existing football cache and user data.</p><div class="grid" id="ftIntelStats"><div class="card">Loading research status…</div></div><h3 style="margin-top:18px">System components</h3><div class="grid"><div class="card"><b>Universal Research</b><p class="sm">Queued source research and entity enrichment</p></div><div class="card"><b>Verification</b><p class="sm">Evidence comparison and conflict tracking</p></div><div class="card"><b>Correction history</b><p class="sm">Versioned observations; no blind overwrites</p></div><div class="card"><b>Live intelligence</b><p class="sm">Existing live feed remains independent</p></div><div class="card"><b>Analysis readiness</b><p class="sm">Confidence and data completeness checks</p></div><div class="card"><b>Worker health</b><p class="sm">Queue age, failures and processing state</p></div></div><p class="sm" id="ftIntelNote">Connect and deploy the research-worker function to activate live monitoring.</p></div>`;
+ try{
+  if(!CLOUD())return;
+  const token=await cTok();if(!token)return;
+  const url=FT.supabaseUrl.replace(/\/$/,'')+'/functions/v1/research-worker?action=admin-summary';
+  const r=await fetch(url,{headers:{apikey:FT.supabaseAnonKey,Authorization:'Bearer '+token}});
+  const j=await r.json();if(!r.ok)throw Error(j.error||'Monitor unavailable');
+  const s=j.summary||{},el=$('#ftIntelStats');if(!el)return;
+  el.innerHTML=[['Pending jobs',s.pending??0],['Processing',s.processing??0],['Completed',s.completed??0],['Failed jobs',s.failed??0],['Open conflicts',s.conflicts??0],['Enabled sources',s.sources??0],['Open failures',s.open_failures??0],['Competitions covered',s.covered_competitions??0],['Average source reliability',s.average_source_reliability??0]].map(([k,v])=>`<div class="card"><div class="sm">${k}</div><strong style="font-size:25px">${v}</strong></div>`).join('');
+  const note=$('#ftIntelNote');if(note)note.textContent='Last checked '+new Date().toLocaleTimeString()+' · '+(j.worker_ready?'Worker endpoint ready':'Worker not configured');
+ }catch(e){const note=$('#ftIntelNote');if(note)note.textContent='Could not load research monitor: '+String(e.message||e)}
+}
+
 /* ---- admin: automatic refresh (no Ctrl+R needed) ---- */
 async function adTick(force){
  if(!S.adm||S.userMode||document.hidden||ADL.busy)return;ADL.busy=1;
@@ -3228,7 +3272,7 @@ async function adTick(force){
   adBadges();const el=$('#adlive');if(el)el.textContent='\u25CF Live \u00B7 updated '+new Date().toLocaleTimeString();
   if(fp===ADL.fp&&!force)return;ADL.fp=fp;
   const b=$('#adb');if(!b)return;
-  if(S.as==='dash')adDash(b);else if(S.as==='us'&&S.udraw)S.udraw();else if(S.as==='ms')adMsgDraw();else if(S.as==='pl')adPlDraw()
+  if(S.as==='dash')adDash(b);else if(S.as==='intel')adIntelligence(b);else if(S.as==='us'&&S.udraw)S.udraw();else if(S.as==='ms')adMsgDraw();else if(S.as==='pl')adPlDraw()
  }catch(e){console.warn('admin refresh',e)}finally{ADL.busy=0}}
 setInterval(adTick,10000);
 
