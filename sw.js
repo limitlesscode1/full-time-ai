@@ -1,5 +1,5 @@
 /* Tiny service worker: pages are network-first (so updates show up), everything else cached after first use. */
-const V = 'ft-v2', CORE = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
+const V = 'ft-v3', CORE = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
